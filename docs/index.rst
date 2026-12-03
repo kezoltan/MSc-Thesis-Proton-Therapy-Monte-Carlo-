@@ -20,10 +20,10 @@ Introduction
    :maxdepth: 2
    :caption: Contents:
 
-   api/dose-setup
    api/dose-parameters
+   api/dose-setup
+   api/sde-simulation
    api/dose-calculation
    api/monte-carlo
-   api/sde-simulation
    api/plotting
 

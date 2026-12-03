@@ -10,6 +10,19 @@ from src.sde_model_simulation import *
 
 
 def storage_position_convention(node_coordinate):
+    """
+    Convert nodal coordinate into an integer storage position
+    Assumes that nodes are stored in meshgrid structure and the position is the index of the coordinate in the flattened grid
+
+    Parameters
+    ----------
+    node_coordinate : numpy.ndarray
+    
+    Returns
+    -------
+    int
+        nonnegative integer index for the storage position
+    """
     grid_coordinate = tuple(np.rint(node_coordinate / side_len).astype(int))
     try:
         return node_lookup[grid_coordinate]
@@ -31,27 +44,47 @@ def linear_path_parameterise(start, end, points=quad_nodes):
     Parameters
     ----------
     start, end : numpy.ndarray
-        np.array() with shape (number of dimensions,)
+        Pair of arrays each with shape (number of dimensions,) 
+        for the start and end of the directed line segment
     points : numpy.ndarray, optional
         Contains all the points at which you want to know the value of the
-        path. Defaults to the two point gauss quadrature nodes.
+        path. Defaults to the two point gauss quadrature nodes
 
     Returns
     -------
     numpy.ndarray
-        Output points, array with rows containing coords of the line at points.
+        Output points, array with rows containing coords of the line at points
     """
     points = np.asarray(points)
     return start + 0.5 * (points[:, None] + 1) * (end - start)
 
 
-max_steps = sum(nodes()[0].shape)  # All boundaries, just needs to be large enough but relatively small
+# max_steps = sum(nodes()[0].shape)  # All boundaries, just needs to be large enough but relatively small
 
 
 def traversal_alg(start, end, rounding_tol=8, max_steps=max_steps, corner_tol=10 ** (-4)):
     """
-    Runs all validation checks for the traversal algorithm below before running the alg with Numba
-    Call this function to run the algorithm fully
+    Wrapper for the traversal_alg_numba function that runs validation checks.
+    Runs the traversal_alg_numba function.
+
+    Parameters
+    ----------
+    start, end : numpy.ndarray
+        Pair of arrays each with shape (number of dimensions,) 
+        for the start and end of the directed line segment.
+    rounding_tol : int
+        Positive integer number of digits used to round position towards nearest boundary.
+    corner_tol : float
+        How close a boundary coordinate position must be to a second boundary to be considered as
+        belonging to both boundaries (i.e. in 2D a corner).
+    max_steps : int
+        Arbitrary, do not adjust.     
+
+    Returns
+    -------
+    tuple
+        Coordinates (np.ndarrays) in order they are crossed, including start and
+        end. i.e. the straight line proton path between start and end split into subsegments.
     """
     if not isinstance(start, np.ndarray) or not isinstance(end, np.ndarray):
         raise TypeError("start and end points must be np.ndarrays arrays.")
@@ -189,15 +222,26 @@ def traversal_alg_numba(start, end, rounding_tol, max_steps, corner_tol):
 @njit
 def subsegment_voxel_vertices_numba(start, end, rounding_tol=8):
     """
-    Given the start and end coordinates of a linear subsegment in ONE voxel/cell
-    return the vertices of that voxel/cell that will receive a contribution from that proton path segment.
-    NOT the same as finding all voxel vertices:
-    e.g. if in 3D but segment remains on a plane then the function returns 4 coords, not 8
+    Calculates the vertices of exactly one hypercube that contains the line segment between start and end.
+    The dimension of the hypercube is the number of spatial dimensions minus the number of fundamental directions that 
+    the line segment is parallel to. 
+
+    For example, if there are 3 spatial dimensions but the z coordinate of start and end is the same, while the x and y
+    are different, we calculate and return only the 4 vertices of a single 2D hypercube that the line segment traversed.
+    These are the vertices (equivalently the nodes) that the proton is being modelled as having contributed dose to.
+
+    Parameters
+    ----------
+    start, end : numpy.ndarray
+        Must be the same shape; start and end coordinates of a linear path segment.
+        We also require that both start and end belong to exactly one hypercube of the spatial dimension.  
+    rounding_tol : int
+        Positive integer number of digits used to round position towards nearest boundary.
 
     Returns
     -------
     numpy.ndarray
-        Vertices, each row is one relevant vertex.
+        Hypercube vertices, each row is one relevant vertex.
     """
     # We need the start and end in case one is on a boundary
 
@@ -253,25 +297,19 @@ def subsegment_voxel_vertices_numba(start, end, rounding_tol=8):
 
 def one_step_F_contribution(h, dB1_onestep, dB2_spatial_dim_onestep, E, Omega, s, X, Y):
     """
-    Computes on step of proton path
-    Add the contribution from one linear step ds of the proton path simulation to the load vector.
-    Designed to be called once each step of the proton path and recursively construct F.
-    Assumes 2 point quadrature is being used, everything must be np.ndarrays!
-    Requires the lookup matrix and the phis matrix to be defined globally.
+    For the basis function method, compute the update to the load vector after one step of proton path.
+
+    Calls the appropriate one step function to compute one step of the proton path numerical simulation.
+    Compute update to load vector (F) using 2-point Gauss quadrature and Q1 Lagrange basis functions, Phi. 
 
     Parameters
     ----------
-    F_current : numpy.ndarray, 1D
-        The current load vector from the end of the previous segment.
-    start, end : arrays
-        Arrays for the start and end point of the full linear segment.
-    dE, ds : floats
-        Floats for the energy lost + path length covered between start and end.
+    
 
     Returns
     -------
     one_step : numpy.ndarray, 1D
-        Same shape as F_current: one linear segment contribution to the dose.
+        Update to the load vector given one step of proton path simulation. 
     """
     # This takes care of the last step for the track_length model
     final_V_step = isinstance(E, tuple) and isinstance(X, tuple) and sde_model == "track_length"

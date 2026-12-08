@@ -69,9 +69,9 @@ def track_length_one_step_geoEM(h, dB1_onestep, dB2_spatial_dim_onestep, E_n, Om
     h : float
         The step-size of the scheme, parameterised in track length.
     dB1_onestep : float
-
+        One-dimensional Brownian increment for the energy scheme. 
     dB2_spatial_dim_onestep : numpy.ndarray, shape (d,)
-
+        Spatial dimensional Brownian increment for the angular scheme.
     E_n : float
         The energy of the proton at the start of the step, must be nonegative.
     Omega_n : numpy.ndarray, shape (d,)

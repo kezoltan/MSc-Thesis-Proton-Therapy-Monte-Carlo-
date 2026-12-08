@@ -10,46 +10,34 @@ from src.monte_carlo_methods.mlmc_driver.mlmc_plot import *
 
 def mlmc_testv(mlmc_parallel_l, N, L, N0, Eps, Lmin, Lmax, *args):
     """
-    Multilevel Monte Carlo test routine.
-    Dynamically vectorized to process and profile the Primal value along with
-    an arbitrary number of sensitivities simultaneously.
+    Executes Multilevel Monte Carlo test routine with N simulations per level, up to L.
+    Calculates and plots values of key statistics (e.g. kurtosis) over space to visualise outputs from many nodes.
+    Tests values of convergence parameters alpha, beta and gamma from the MLMC complexity theorem against expected values.  
+    Following testing, executes the full MLMC parameterised by N0, Eps, Lmin, Lmax etc. 
+    All outputs and time taken are saved to .npz and .txt files in the user's chosen parent folder. 
 
     Parameters
     ----------
     mlmc_parallel_l : callable
-        output of the user file (sums, cost)
+        Executes parallelised MLMC, see mlmc_parallel.py.
     N : int
-        sample number for convergence testing (complexity theorem)
+        Sample number for convergence testing.
     L : int
-        max lvl in conv test
+        Maximum MLMC level used in testing.
     N0 : int
-        level 0 starting sample count
-    Eps : array
-        error tolerances
+        MLMC level 0 initial sample count.
+    Eps : np.ndarray
+        Error tolerances used during MLMC.
     Lmin, Lmax : int
-        min max level numbers allowed
-    fp : file
-        output file (?)
+        The minimum and maximum MLMC levels.
     args : tuple
         (args means any other outputs e.g. params from user file)
 
     Returns
     -------
     tuple
-        not for user to use - fed directly back into dose_main for plotting and final results
+        Not for user - fed directly back into dose_main for plotting and final results.
     """
-
-    # Writes things to the text file as they print
-    def printf(file_ptr, fmt, *pargs, printout=True):
-        """Helper to print to both stdout and a file pointer simultaneously."""
-        text = fmt % pargs if pargs else fmt
-        if printout:
-            sys.stdout.write(text)
-            sys.stdout.flush()
-        if file_ptr is not None:
-            file_ptr.write(text)
-            file_ptr.flush()
-
     start_time = time.perf_counter()
 
     # Create a plot folder:
@@ -240,36 +228,7 @@ def mlmc_testv(mlmc_parallel_l, N, L, N0, Eps, Lmin, Lmax, *args):
     beta_fit = np.polyfit(step_levels[valid], np.log2(V_l[valid]), 1)
     beta_global = -beta_fit[0]
 
-    def plot_global_beta():
-        l_ticks = np.arange(0, L + 1)
-
-        V_l = np.max(var1[:, 1:], axis=0)
-        valid = V_l > trunc_tol
-        levels = l_ticks[1:][valid]
-        log_V_l = np.log2(V_l[valid])
-
-        beta_fit = np.polyfit(levels, log_V_l, 1)
-        beta_global = -beta_fit[0]
-
-        fig, ax = plt.subplots(figsize=(6, 4))
-        ax.scatter(levels, log_V_l, color="C0", label=r"$V_\ell = \max_i V_{\ell,i}$")
-        ax.plot(
-            levels, np.polyval(beta_fit, levels), color="C0", linestyle="--", label=rf"Fit: $\beta={beta_global:.3f}$"
-        )
-
-        ax.set_xlabel(r"MLMC Level $\ell$", fontsize=12)
-        ax.set_ylabel(r"$\log_2 V_\ell$", fontsize=12)
-        ax.set_title(rf"{title_seg} MLMC Test: Global $\beta$ Regression", fontsize=14)
-        ax.set_xticks(l_ticks)
-        ax.tick_params(axis="both", labelsize=10)
-        ax.grid(alpha=0.3)
-        ax.legend(fontsize=12)
-        save_path = os.path.join(folder_path, "global_beta_Vl_regression.png")
-        plt.savefig(save_path, dpi=300)
-        plt.tight_layout()
-        plt.show()
-
-    plot_global_beta()
+    plot_global_beta(var1, trunc_tol, L, folder_path)
     printf(fp, f"\n\nBeta globally regressed as {beta_global}.\n\n")
 
     # More plots
@@ -278,6 +237,8 @@ def mlmc_testv(mlmc_parallel_l, N, L, N0, Eps, Lmin, Lmax, *args):
     plot_beam_axis_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path)
     plot_negative_alpha_beta_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path)
     plot_negative_estimator_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path)
+
+    # Save array containing data generated from MLMC test. 
 
     npz_save_path = os.path.join(
         folder_path,
@@ -408,7 +369,7 @@ def mlmc_testv(mlmc_parallel_l, N, L, N0, Eps, Lmin, Lmax, *args):
         )  # finds the max variance across all outputs at this eps
         std_cost = var2_max * Cl[-1] / ((1.0 - theta) * eps**2)
 
-        # Save the data per epsilon:
+        # Save the MLMC data per epsilon:
         max_num_lvls = len(Nl)  # since Nl includes lvl 0
         step_levels = np.arange(MLMC_LEVEL_OFFSET, max_num_lvls + MLMC_LEVEL_OFFSET)
         sim_num = np.sum(Nl)

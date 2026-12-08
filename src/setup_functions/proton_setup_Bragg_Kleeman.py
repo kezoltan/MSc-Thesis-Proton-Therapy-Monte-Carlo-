@@ -6,6 +6,14 @@ from math import cos, sin
 from src.parameterisation._fixed_params import *
 
 def choose_Omega_0():
+    """
+    Select the initial direction for the proton simulation.
+
+    Returns
+    -------
+    np.ndarray, shape (d,) 
+        Fundamental direction vector e1 (non-zero).
+    """
     if SPATIAL_DIM == 3:
         Omega0 = np.array([1.0, 0.0, 0.0]) #Must be on the unit sphere
     elif SPATIAL_DIM == 2:
@@ -14,7 +22,12 @@ def choose_Omega_0():
 
 def choose_kappa():
     """
-    None, Light, Moderate, Strong
+    Select the value of kappa based on straggling strength: None, Light, Moderate, or Strong.
+
+    Returns
+    -------
+    float 
+        Kappa value.
     """
     if straggling_severity == "None":
         return 0
@@ -103,12 +116,21 @@ def calculate_coeff(E_n, sde_model=sde_model):
 
 def choose_geometric_dE_mu_ds(level: int, mu=1):
     """
-    This is chosen such that dE aligns with a mlmc stepsize, purely for convenience.
-    And dE and ds align wrt the stopping power.
-    And so that the values align relatively closely to those used in Chronholm+Pryer 2026
-
-    mu is in [0,1], chosen freely.
-    level is the geometric stepsize level, 9 for MC standard (chosen in main text)
+    Convention to select the values of the track length/energy scheme constant step size.
+    Chosen to align dE (energy step size) with a geometric step size (for convenience only).
+    And chosen to align ds (track length step size) with dE with respect to the stopping power.
+    
+    Parameters
+    ----------
+    level : int
+        Geometric step size level.
+    mu : float, in [0, 1]
+        Freely chosen constant used to calculate ds. 
+    
+    Returns
+    -------
+    tuple
+        Energy step size, track length step size.
     """
     dE = -T * base ** (-level)
     ds = -dE / (mu * stopping_power(E0))

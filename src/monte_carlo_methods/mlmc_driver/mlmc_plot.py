@@ -10,9 +10,11 @@ from matplotlib.ticker import FormatStrFormatter, MultipleLocator
 from math import ceil
 from src.dose_computation.dosemap1_shape_function_geoEM import storage_position_convention
 
+# The functions in this file are purely for plotting and the user need not interact with them. 
+# Please review the MLMC driver code folder and dose_main for details on the inputs -- these will be omitted here. 
 
 def printf(file_ptr, fmt, *pargs, printout=True):
-    """Helper to print to both stdout and a file pointer simultaneously."""
+    """Helper function to print to both stdout and a file pointer simultaneously."""
     text = fmt % pargs if pargs else fmt
     if printout:
         sys.stdout.write(text)
@@ -21,8 +23,8 @@ def printf(file_ptr, fmt, *pargs, printout=True):
         file_ptr.write(text)
         file_ptr.flush()
 
-
 def plot_kurtosis_variance_heatmap(L, kur1, var1, del1, del2, folder_path, log_kurt=False, level=None):
+    """Plots spatial maps of the kurtosis and variance values per node, either using absolute or logarithm of the kurtosis."""
     print("Plotting kurtosis and beam axis statistics for MLMC estimator...")
 
     if level is None:
@@ -115,6 +117,7 @@ def plot_kurtosis_variance_heatmap(L, kur1, var1, del1, del2, folder_path, log_k
 
 
 def plot_consistency_error_heatmap(chk1, L, folder_path, log_error=False):
+    """Plots spatial map of the consistency error per node."""
     print(f"Plotting consistency error heatmap from MLMC levels 1 to {L}...")
     consistency_all = chk1[:, 1:]
     if log_error:
@@ -148,6 +151,8 @@ def plot_consistency_error_heatmap(chk1, L, folder_path, log_error=False):
 
 
 def plot_fine_payoff(del2, N, folder_path):
+    """Plot a poorly-refined Monte Carlo plot of the fine step size payoff using MLMC test simulations.
+    This is for human visual validation purposes only, to compare against the expected dose distribution."""
     mc_level = 9  # for fair comparison
     print(f"Plotting fine payoff from mlmc test with {N} samples at step size level {mc_level}")
     mlmc_level = mc_level - MLMC_LEVEL_OFFSET
@@ -170,6 +175,7 @@ def plot_fine_payoff(del2, N, folder_path):
 
 
 def plot_alpha_beta_map(alpha, beta, folder_path):
+    """Plot spatial maps of the "local" convergence parameter values per node."""
     fig, axes = plt.subplots(1, 2, figsize=(10, 5), constrained_layout=True)
     vmin = min(np.nanmin(alpha), np.nanmin(beta))
     vmax = max(np.nanmax(alpha), np.nanmax(beta))
@@ -234,13 +240,8 @@ def plot_alpha_beta_map(alpha, beta, folder_path):
     plt.show()
 
 
-def plot_mlmc_test(
-    named_nodes, plot_keyword, L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path, y_coord=None
-):
-    """
-    Produce the standard report style mlmc plots.
-    Named nodes should be in the order you want it to come out from left to right
-    """
+def plot_mlmc_test(named_nodes, plot_keyword, L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path, y_coord=None):
+    """Produce the standard report style MLMC test plots for nodes specified by named_nodes (e.g. see Giles 2008)."""
     if SPATIAL_DIM != 2:
         raise NotImplementedError(f"alpha/beta regression plots not implemented in {SPATIAL_DIM}D.")
 
@@ -411,8 +412,8 @@ def plot_mlmc_test(
 
 # Beam axis plot:
 def plot_beam_axis_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path):
-    """
-    Use the plot mlmc test function above, make sets of nodes here
+    """Select beam axis nodes of interest such as maximum values of convergence parameters, maximum payoff, and positionally outlying nodes.
+    Plot results using plot_mlmc_test. 
     """
     ys = np.unique(Y_meshgrid.flatten())
     y_coord = ceil(len(ys) / 2) * side_len
@@ -494,12 +495,10 @@ def plot_beam_axis_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, tru
     )
 
 
-def plot_negative_alpha_beta_nodes(
-    L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path, max_nodes=8
-):
-    """
-    This is the same function as plot mlmc test but with different nodes selected
-    update
+def plot_negative_alpha_beta_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path, max_nodes=8):
+    """Select nodes whose results require inspection: convergence parameters values are negative. 
+    This is atypical for MLMC but, given the complexity of this PBT application, may be valid.  
+    Plot results using plot_mlmc_test. 
     """
     if SPATIAL_DIM != 2:
         raise NotImplementedError(f"Negative alpha/beta regression plots not implemented in {SPATIAL_DIM}D.")
@@ -527,10 +526,11 @@ def plot_negative_alpha_beta_nodes(
     )
 
 
-def plot_negative_estimator_nodes(
-    L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path, max_nodes=8
-):
-
+def plot_negative_estimator_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path, max_nodes=8):
+    """Select nodes whose results require inspection: negative MLMC estimator. 
+    This is atypical for MLMC but, given the complexity of this PBT application, may be valid.
+    Negative MLMC estimator nodes must be revisited for clinical application (dose nonnegativity required)
+    Plot results using plot_mlmc_test."""
     mlmc_estimator = del2[:, 0] + np.sum(del1[:, 1:], axis=1)
     negative_nodes = np.flatnonzero(mlmc_estimator < 0)
     if len(negative_nodes) == 0:
@@ -550,3 +550,79 @@ def plot_negative_estimator_nodes(
     plot_mlmc_test(
         named_nodes, plot_keyword, L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path, None
     )
+
+def plot_global_beta(var1, trunc_tol, L, folder_path):
+    """Plot beta using maximum variance node regression across levels"""
+    l_ticks = np.arange(0, L + 1)
+
+    V_l = np.max(var1[:, 1:], axis=0)
+    valid = V_l > trunc_tol
+    levels = l_ticks[1:][valid]
+    log_V_l = np.log2(V_l[valid])
+
+    beta_fit = np.polyfit(levels, log_V_l, 1)
+    beta_global = -beta_fit[0]
+
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.scatter(levels, log_V_l, color="C0", label=r"$V_\ell = \max_i V_{\ell,i}$")
+    ax.plot(
+        levels, np.polyval(beta_fit, levels), color="C0", linestyle="--", label=rf"Fit: $\beta={beta_global:.3f}$"
+    )
+
+    ax.set_xlabel(r"MLMC Level $\ell$", fontsize=12)
+    ax.set_ylabel(r"$\log_2 V_\ell$", fontsize=12)
+    ax.set_title(rf"{title_seg} MLMC Test: Global $\beta$ Regression", fontsize=14)
+    ax.set_xticks(l_ticks)
+    ax.tick_params(axis="both", labelsize=10)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=12)
+    save_path = os.path.join(folder_path, "global_beta_Vl_regression.png")
+    plt.savefig(save_path, dpi=300)
+    plt.tight_layout()
+    plt.show()
+
+def plot_mlmc(all_Nls, std_MC_costs, std_mlmc_costs, folder_path):
+    """***check!!!"""
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+    fig.suptitle(f"{title_seg} MLMC Results", fontsize=18)
+
+    max_num_lvls = max(len(Nl) for Nl in all_Nls) #since Nl includes lvl 0
+    step_levels = np.arange(MLMC_LEVEL_OFFSET, max_num_lvls + MLMC_LEVEL_OFFSET)
+
+    #Log scale on y axis
+    for i, Nl in enumerate(all_Nls):
+        Nl_extend = np.zeros(max_num_lvls)
+        Nl_extend[0:len(Nl)] = Nl #and any outlying elts are 0
+
+        #Avoid zeros + replace with crosses
+        pos_mask = Nl_extend >= 1
+        Nl_line_plot=np.where(pos_mask, Nl, np.nan) #so it doesnt plot anything if it was 0
+        axes[0].semilogy(step_levels, Nl_line_plot, label=f"{Eps[i]:.2f}")
+        #if np.any(~pos_mask):
+        #    y_axis = np.min(Nl[pos_mask]) if np.any(pos_mask) else 1.0
+        #    axes[0].scatter(step_levels[~pos_mask], np.full(np.sum(~pos_mask), y_axis), marker='x')
+        axes[0].set_xlabel(r"Step Level $\ell$", fontsize=16)
+        axes[0].set_xticks(step_levels)
+        axes[0].tick_params(axis='both', labelsize=14)
+        axes[0].set_ylabel(r"Number of Proton Paths $M_\ell$", fontsize=16)
+    #axes[0].scatter([], [], marker="x", color="black",label=r"($N_\ell=0$)")
+    axes[0].legend(title=r"$\epsilon$", fontsize=16, title_fontsize=16)
+
+
+    axes[1].loglog(Eps, Eps**2 * std_MC_costs, "-*", label="Standard MC")
+    axes[1].loglog(Eps, Eps**2 * std_mlmc_costs, ":*", label="Standard MLMC")
+    axes[1].set_xlabel(r"Accuracy $\epsilon$", fontsize=16)
+    axes[1].set_xticks(Eps)
+    axes[1].tick_params(axis='both', labelsize=14)
+    axes[1].set_xticklabels([f"{eps:g}" for eps in Eps])
+    axes[1].set_ylabel(r"$\epsilon^2$ Cost", fontsize=16)
+    axes[1].legend(fontsize=16)
+
+    out_mlmc_plot_path = os.path.join(
+        folder_path,
+        f"mlmc_plot_{dose_method}_{sde_model}_eps_{Eps[0]}_{Eps[-1]}_"
+        f"minstep_{step_levels[0]}_maxstep_{step_levels[-1]}.png",
+    )
+    plt.tight_layout()
+    plt.savefig(out_mlmc_plot_path, dpi=300)
+    plt.show()

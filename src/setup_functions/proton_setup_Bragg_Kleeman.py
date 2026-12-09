@@ -106,6 +106,14 @@ def calculate_R0():
     return ALPHA*E0**p
 
 def calculate_coeff(E_n, sde_model=sde_model):
+    """
+    Trivial function used to calculate constant coefficient used in each scheme, for convenience only.
+
+    Returns
+    -------
+    float
+        The coefficient value to be applied. 
+    """
     if sde_model == 'track_length':
         coeff = np.sqrt(2*EPS_0)
     elif sde_model == 'energy':

@@ -11,7 +11,8 @@ def load_mass_matrix(file_path=file_path,
                      X_meshgrid=X_meshgrid,
                      Y_meshgrid=Y_meshgrid,
                      side_len=side_len):
-    """Load a cached lumped mass matrix, or calculate and save it.
+    """
+    Load a cached lumped mass matrix, or calculate and save it.
 
     Returns
     -------

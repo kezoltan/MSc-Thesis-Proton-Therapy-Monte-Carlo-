@@ -582,7 +582,8 @@ def plot_global_beta(var1, trunc_tol, L, folder_path):
     plt.show()
 
 def plot_mlmc(all_Nls, std_MC_costs, std_mlmc_costs, folder_path):
-    """***check!!!"""
+    """Plot the MLMC sample allocation per level and computational cost against the RMSE for both dose methods.
+    This function is implemented in dose_main.py following the completion of MLMC."""
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))
     fig.suptitle(f"{title_seg} MLMC Results", fontsize=18)
 

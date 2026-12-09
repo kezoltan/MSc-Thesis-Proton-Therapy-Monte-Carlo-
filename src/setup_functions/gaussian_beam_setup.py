@@ -6,7 +6,8 @@ from src.parameterisation import *
 from math import log
 
 def initial_energy_spread():
-    """Draw a random initial proton energy from a Gaussian (normal) distribution.
+    """
+    Draw a random initial proton energy from a Gaussian (normal) distribution.
 
     The distribution is centered on ``E0`` and uses ``energy_sdev`` from
     ``doseparams`` to set its spread.

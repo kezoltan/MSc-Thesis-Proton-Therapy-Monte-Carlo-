@@ -5,6 +5,20 @@ from src.parameterisation import *
 from src.setup_functions import *
 
 def track_length_diff_coeff(E, a=ALPHA, p=p):
+    """Calculate diffusion coefficient for the track length scheme for the geoEM simulation of the energy model.    
+    
+    Parameters
+    ----------
+    E : float
+        Energy, must be nonegative.
+    a, p : float, optional
+        Medium dependent Bragg-Kleeman parameters.
+
+    Returns
+    -------
+    float
+        Coefficient of the diffusion term.
+    """
     return a * p * np.sqrt(KAPPA) * E ** (p - 0.5)
 
 # def n_KZ_angular_diffusion(E, Omega, EPS_0=EPS_0, a=ALPHA, p=p):
@@ -20,9 +34,9 @@ def energy_one_step_geoEM(h, dB1_onestep, dB2_spatial_dim_onestep, E_n, Omega_n,
     h : float
         The step-size of the scheme, parameterised in energy (loss).
     dB1_onestep : float
-
+        One-dimensional Brownian increment for the energy scheme. 
     dB2_spatial_dim_onestep : numpy.ndarray, shape (d,)
-
+        Spatial dimensional Brownian increment for the angular scheme.
     E_n : float
         The energy of the proton at the start of the step, must be nonegative.
     Omega_n : numpy.ndarray, shape (d,)
@@ -53,9 +67,21 @@ def energy_one_step_geoEM(h, dB1_onestep, dB2_spatial_dim_onestep, E_n, Omega_n,
     # The outputs are now at step n+1
     return E_n1, Omega_n1, s_n1, X_n1
 
-def energy_model_initialise(dE, E_start, a=ALPHA, p=p):
+def energy_model_initialise(dE, E_start):
     """
-    l is the mlmc level with base=base
+    Calibrate the energy step size dE to represent an integer number of steps between E_start and EMIN.
+    
+    Parameters
+    ----------
+    dE : float, negative
+        Energy loss step size.
+    E_start : float
+        Initial proton energy, may be sampled from idealised Gaussian beam.  
+    
+    Returns
+    -------
+    tuple
+        The accepted energy step size h (float) and the number of steps (int).
     """
     # Stepsize calibration (important if Gaussian energy spread is on, E_start might not be E0)
     h = dE
@@ -76,6 +102,22 @@ def energy_model_initialise(dE, E_start, a=ALPHA, p=p):
     return h, num_steps
 
 def full_energy_model_setup(level, rng):
+    """
+    Initialise the simulation of the energy model.
+    This includes all initial states, energy step size calculatio, and generation of all required Brownian increments/vectors.
+    
+    Parameters
+    ----------
+    level : int
+        Geometric step size level.
+    rng : numpy.random.Generator
+        Random number generated to sample the Brownian increments for the proton path.
+
+    Returns
+    -------
+    tuple
+        The setup tuple and all generated Brownian samples.
+    """
     s, X, Omega, E, Y = sample_gauss_beam(rng)
     dE, _ = choose_geometric_dE_mu_ds(level)
     h, num_steps = energy_model_initialise(dE, E)

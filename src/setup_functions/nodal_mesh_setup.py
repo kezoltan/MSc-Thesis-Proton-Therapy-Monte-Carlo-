@@ -49,10 +49,14 @@ def nodes(side_len=side_len, SPATIAL_DIM=SPATIAL_DIM):
 
 def choose_X0(meshgrid):
     """
-    Calculate length, depth and width of the cuboid domain. Assumes bounded below by zero in all dims.
-    Then returns X0, the expected initial position of the Gaussian beam.
+    Calculate length, depth and width of the cuboid domain which is bounded above the planes x,y(,z) = 0.
+    Then places X0 at the centre of cuboid face along which x=0. 
+    X0 is the expected initial position of the protons in the Gaussian beam.
 
-    meshgrid: tuple (X, Y, Z) indexing ij
+    Returns
+    -------
+    tuple
+        The resulting X0, the domain lower and upper bounds. All np.ndarrays, shape (d,).
     """
     domain_lower_bounds = np.zeros(SPATIAL_DIM)
 
@@ -89,12 +93,18 @@ def choose_X0(meshgrid):
 
 def domain_exit_check(X, domain_upper_bounds, domain_lower_bounds) -> bool:
     """
-    Returns True if the position X is outside the domain D
+    Helper function to check whether the position X lies outside of the cuboid domain.
+
+    Returns
+    -------
+    bool
+        True if X is outside of the domain, False otherwise.
     """
     return np.any(X > domain_upper_bounds) or np.any(X < domain_lower_bounds)
 
 def position_lookup_matrix(X_meshgrid):
-    """Give each point in a mesh its position in a one-dimensional list.
+    """
+    Give each point in a mesh its position in a one-dimensional list.
 
     The returned array has the same shape as the mesh. Each entry contains
     the point's index in a flattened version of the mesh, starting at zero.
@@ -102,7 +112,7 @@ def position_lookup_matrix(X_meshgrid):
     Parameters
     ----------
     X_meshgrid : numpy.ndarray
-        A coordinate array from the meshgrid. Only its shape is used.
+        A coordinate array generated from numpy.meshgrid.
 
     Returns
     -------
@@ -115,21 +125,20 @@ def position_lookup_matrix(X_meshgrid):
 
 def linear_lumped_mass_matrix(X_meshgrid, side_len=side_len, SPATIAL_DIM=SPATIAL_DIM):
     """
-    Calculate the lumped mass matrix diagonal for Q1 basis functions.
+    Calculate the lumped mass matrix diagonal using Q1 Lagrange basis functions, for the basis function method.
 
-    Uses a regular square or cubic mesh with element side length ``side_len``.
+    Conventions: regular hypercubic mesh with element side length ``side_len``.
     Assumes matching mass matrix and meshgrid node ordering.
 
     Parameters
     ----------
-    X_meshgrid : tuple of numpy.ndarray
-    side_len : float
-    SPATIAL_DIM : int
+    X_meshgrid : numpy.ndarray
+        A coordinate array generated from numpy.meshgrid.
 
     Returns
     -------
     M_diag : numpy.ndarray
-        One-dimensional array of diagonal entries, one per node.
+        One-dimensional array of diagonal entries, one per node. Shape (d,).
     """
     Xs = X_meshgrid  # This is the beam axis so is always there
     nodes_shape = Xs.shape

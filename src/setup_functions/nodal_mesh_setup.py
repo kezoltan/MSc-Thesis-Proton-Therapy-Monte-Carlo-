@@ -50,7 +50,7 @@ def nodes(side_len=side_len, SPATIAL_DIM=SPATIAL_DIM):
 def choose_X0(meshgrid):
     """
     Calculate length, depth and width of the cuboid domain which is bounded above the planes x,y(,z) = 0.
-    Then places X0 at the centre of cuboid face along which x=0. 
+    Then places X0 at the centre of cuboid face along which x=0.
     X0 is the expected initial position of the protons in the Gaussian beam.
 
     Returns

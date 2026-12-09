@@ -11,13 +11,13 @@ from src.sde_model_simulation import *
 
 def storage_position_convention(node_coordinate):
     """
-    Convert nodal coordinate into an integer storage position
-    Assumes that nodes are stored in meshgrid structure and the position is the index of the coordinate in the flattened grid
+    Convert nodal coordinate into an integer storage position. Assumes that nodes are stored
+    in meshgrid structure and the position is the index of the coordinate in the flattened grid.
 
     Parameters
     ----------
     node_coordinate : numpy.ndarray
-    
+
     Returns
     -------
     int
@@ -44,7 +44,7 @@ def linear_path_parameterise(start, end, points=quad_nodes):
     Parameters
     ----------
     start, end : numpy.ndarray
-        Pair of arrays each with shape (number of dimensions,) 
+        Pair of arrays each with shape (number of dimensions,)
         for the start and end of the directed line segment
     points : numpy.ndarray, optional
         Contains all the points at which you want to know the value of the
@@ -70,7 +70,7 @@ def traversal_alg(start, end, rounding_tol=8, max_steps=max_steps, corner_tol=10
     Parameters
     ----------
     start, end : numpy.ndarray
-        Pair of arrays each with shape (number of dimensions,) 
+        Pair of arrays each with shape (number of dimensions,)
         for the start and end of the directed line segment.
     rounding_tol : int
         Positive integer number of digits used to round position towards nearest boundary.
@@ -78,7 +78,7 @@ def traversal_alg(start, end, rounding_tol=8, max_steps=max_steps, corner_tol=10
         How close a boundary coordinate position must be to a second boundary to be considered as
         belonging to both boundaries (i.e. in 2D a corner).
     max_steps : int
-        Arbitrary, do not adjust.     
+        Arbitrary, do not adjust.
 
     Returns
     -------
@@ -223,8 +223,8 @@ def traversal_alg_numba(start, end, rounding_tol, max_steps, corner_tol):
 def subsegment_voxel_vertices_numba(start, end, rounding_tol=8):
     """
     Calculates the vertices of exactly one hypercube that contains the line segment between start and end.
-    The dimension of the hypercube is the number of spatial dimensions minus the number of fundamental directions that 
-    the line segment is parallel to. 
+    The dimension of the hypercube is the number of spatial dimensions minus the number of fundamental directions that
+    the line segment is parallel to.
 
     For example, if there are 3 spatial dimensions but the z coordinate of start and end is the same, while the x and y
     are different, we calculate and return only the 4 vertices of a single 2D hypercube that the line segment traversed.
@@ -234,7 +234,7 @@ def subsegment_voxel_vertices_numba(start, end, rounding_tol=8):
     ----------
     start, end : numpy.ndarray
         Must be the same shape; start and end coordinates of a linear path segment.
-        We also require that both start and end belong to exactly one hypercube of the spatial dimension.  
+        We also require that both start and end belong to exactly one hypercube of the spatial dimension.
     rounding_tol : int
         Positive integer number of digits used to round position towards nearest boundary.
 
@@ -300,14 +300,14 @@ def one_step_F_contribution(h, dB1_onestep, dB2_spatial_dim_onestep, E, Omega, s
     For the basis function method, compute the update to the load vector after one step of proton path simulation.
 
     Calls the appropriate one step function to compute one step of the proton path numerical simulation.
-    Compute update to load vector (F) using 2-point Gauss quadrature and Q1 Lagrange basis functions, Phi. 
+    Compute update to load vector (F) using 2-point Gauss quadrature and Q1 Lagrange basis functions, Phi.
 
     Parameters
     ----------
     h : float
         The step-size of the scheme, parameterised in track length.
     dB1_onestep : float
-        One-dimensional Brownian increment for the energy scheme. 
+        One-dimensional Brownian increment for the energy scheme.
     dB2_spatial_dim_onestep : numpy.ndarray, shape (d,)
         Spatial dimensional Brownian increment vector for the angular scheme.
     E : float
@@ -324,7 +324,7 @@ def one_step_F_contribution(h, dB1_onestep, dB2_spatial_dim_onestep, E, Omega, s
     Returns
     -------
     one_step : numpy.ndarray, 1D
-        Update to the load vector given one step of proton path simulation. 
+        Update to the load vector given one step of proton path simulation.
     """
     # This takes care of the last step for the track_length model
     final_V_step = isinstance(E, tuple) and isinstance(X, tuple) and sde_model == "track_length"
@@ -447,8 +447,8 @@ def energy_one_path_load_contribution(sde_model, brownian_paths, setup_tuple):
     brownian_paths : tuple
         Precomputed Brownian increments for this scheme.
     setup_tuple : tuple
-        Tuple containing initial scheme conditions generated by full_energy_model_setup, including dE.  
-        
+        Tuple containing initial scheme conditions generated by full_energy_model_setup, including dE.
+
     Returns
     -------
     numpy.ndarray

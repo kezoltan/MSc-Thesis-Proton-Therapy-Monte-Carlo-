@@ -1,10 +1,9 @@
 
 #August 2026
-#Run this file for full simulations. 
+#Run this file for full simulations.
 #All results are saved in user specified file location.
 
 import numpy as np
-import matplotlib.pyplot as plt
 import os
 from functools import partial
 from src.parameterisation import *

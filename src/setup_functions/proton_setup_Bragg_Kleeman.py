@@ -11,7 +11,7 @@ def choose_Omega_0():
 
     Returns
     -------
-    np.ndarray, shape (d,) 
+    np.ndarray, shape (d,)
         Fundamental direction vector e1 (non-zero).
     """
     if SPATIAL_DIM == 3:
@@ -26,7 +26,7 @@ def choose_kappa():
 
     Returns
     -------
-    float 
+    float
         Kappa value.
     """
     if straggling_severity == "None":
@@ -112,7 +112,7 @@ def calculate_coeff(E_n, sde_model=sde_model):
     Returns
     -------
     float
-        The coefficient value to be applied. 
+        The coefficient value to be applied.
     """
     if sde_model == 'track_length':
         coeff = np.sqrt(2*EPS_0)
@@ -127,14 +127,14 @@ def choose_geometric_dE_mu_ds(level: int, mu=1):
     Convention to select the values of the track length/energy scheme constant step size.
     Chosen to align dE (energy step size) with a geometric step size (for convenience only).
     And chosen to align ds (track length step size) with dE with respect to the stopping power.
-    
+
     Parameters
     ----------
     level : int
         Geometric step size level.
     mu : float, in [0, 1]
-        Freely chosen constant used to calculate ds. 
-    
+        Freely chosen constant used to calculate ds.
+
     Returns
     -------
     tuple

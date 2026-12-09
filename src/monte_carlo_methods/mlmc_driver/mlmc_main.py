@@ -9,7 +9,7 @@ from src.setup_functions.load_mass_matrix import load_mass_matrix
 def mlmcv(mlmc_parallel_l, N0, eps, Lmin, Lmax, beta0, gamma0, alpha0, *args):
     """
     Full execution of MLMC for proton dose estimation in space for each RMSE in eps.
-    Negative MLMC payoff nodes will use the nonnegative Monte Carlo estimator on the same simulation data where possible.
+    Negative MLMC payoff nodes will use the nonnegative Monte Carlo estimator on the same simulation data if possible.
     Receives tuned convergence parameters from MLMC test, or user input (in the event MLMC test is skipped).
     All data outputs are saved in the user's chosen parent folder.
 
@@ -24,7 +24,7 @@ def mlmcv(mlmc_parallel_l, N0, eps, Lmin, Lmax, beta0, gamma0, alpha0, *args):
     Lmin, Lmax : int
         The minimum and maximum MLMC allowed levels.
     beta0, gamma0, alpha0: float
-        The estimated values of the convergence parameters beta, gamma and alpha from either MLMC test or user input, if required. 
+        The estimated values of the convergence parameters beta, gamma and alpha from either MLMC test or user input.
     args : tuple
         (args means any other outputs e.g. params from user file)
 
@@ -32,8 +32,8 @@ def mlmcv(mlmc_parallel_l, N0, eps, Lmin, Lmax, beta0, gamma0, alpha0, *args):
     -------
     tuple
         Not for user - fed directly back into dose_main for plotting and final results.
-        Includes spatial payoff results (unmodified and modified for negative payoff nodes), simulation numbers and costs per level, 
-        the number of negative payoff nodes and number of MC replacements made.
+        Includes spatial payoff results (unmodified and modified for negative payoff nodes),
+        simulation numbers and costs per level, the number of negative payoff nodes and number of MC replacements made.
     """
     # Check input parameters
     if Lmin < 2:

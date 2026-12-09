@@ -18,8 +18,8 @@ num_points = ceil(len_reciprocal * max(Y_meshgrid.flatten()) * 2.5)
 
 def dose_gy_convert(dose_expected):
     """
-    Convert the estimated dose output based on all completed simulations into standard unit, Gy.
-    Measured for one gigaproton.
+    Convert the estimated dose output based on all completed simulations into standard unit, Gy,
+    from MeV. Measured for one gigaproton.
 
     Returns
     -------
@@ -74,6 +74,14 @@ def evaluate_phi(args):
     return np.dot(coeffs, phis)
 
 def compute_U(Xg, Yg, coeffs, node_coords, side_len, max_workers=None):
+    """
+    For the basis function method, evaluate the dose at all plotting points in parallel.
+
+    Returns
+    -------
+    np.ndarray
+        The estimated dose (in MeV) at all plotting points (not necessarily equivalent to the nodes).
+    """
     if max_workers is None:
         max_workers = ceil(NUM_CPUS / 2)
 
@@ -389,6 +397,9 @@ def dose_plot_2D(path_3D_list, hybrid=False):
 
 # Needs update to combine this with the above, not implemented
 def dose_plot_3D(sde_model, dose_method, path_3D, n_points=num_points, av_width=0.1, curve_factor=8):
+    """
+    Note: not implemented.
+    """
     raise NotImplementedError("dose_plot_3D is incomplete and not vectorised, please edit before use.")
 
     if SPATIAL_DIM != 3:

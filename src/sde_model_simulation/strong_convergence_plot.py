@@ -27,11 +27,16 @@ fine_num_E_steps = base**largest_exponent
 hs_rev = np.asarray(hs[::-1])  # flip order so it corresponds to the above order
 hs_plot = np.abs(hs_rev[1::])  # Cut off the finest step since the error (which is 0) was removed above
 
+def energy_one_sim_strong_conv_EM(fine_num_E_steps, hs, rng, E0=E0, Omega0=Omega0, X0=X0, largest_exponent=largest_exponent, s0=0):
+    """
+    Estimate the final time state errors by comparing coarser proton simulation paths to a very fine path, generated using the same underlying Brownian path.
+    This is applied to estimate the strong convergence of the geometric Euler scheme for the energy model.
 
-def energy_one_sim_strong_conv_EM(
-    fine_num_E_steps, hs, rng, E0=E0, Omega0=Omega0, X0=X0, largest_exponent=largest_exponent, s0=0, a=alpha, p=p
-):
-    """ """
+    Returns
+    -------
+    tuple
+        The estimated track length, positional and direction errors from the finest path at the final "time" T. 
+    """
     fine_dE = hs[-1]  # smallest value
     final_lengths = []
     final_omegas = []
@@ -76,13 +81,14 @@ def energy_one_sim_strong_conv_EM(
         one_sim_abs_pos_errors,
     )  # These are arrays of length largest_exponent
 
-
 def worker(path_seed_chunk, fine_num_E_steps, hs):
     """
-    This is the worker function telling each CPU what to do
-    Each CPU will run sim_num simulations, and add up the total abs errors
+    Worker function for the strong convergence estimation simulations.
 
-    Note: Chat is saying we need to set a seed per CPU ? Maybe add in later.
+    Returns
+    -------
+    np.ndarray
+        Contains all error results (track length, angular, positional errors) over all geometric step sizes.
     """
     abs_path_error_sum = np.zeros(largest_exponent)
     abs_angle_error_sum = np.zeros(largest_exponent)
@@ -96,12 +102,17 @@ def worker(path_seed_chunk, fine_num_E_steps, hs):
         abs_pos_error_sum += pos_update
     return np.array([abs_path_error_sum, abs_angle_error_sum, abs_pos_error_sum])
 
-
 # Chat is helping with the next part, which is the actual parallelisation:
 
-
 def energy_parallel_strong_conv(fine_num_E_steps, hs):
-    """ """
+    """ 
+    Parallel execution function for the strong convergence estimates.
+
+    Returns
+    -------
+    tuple
+        Absolute error results (track length, angular, positional errors) over all geometric step sizes and averaged over all simulations.
+    """
     total_sims = sims_per_CPU * num_CPUs
 
     # Setting seeds per worker
@@ -128,9 +139,7 @@ plot_only = True  # only set to true to plot smthg you already have the paramete
 if __name__ == "__main__":
 
     def plot_strong_conv(hs, results_list, results_labels, title_indicator, total_sims, largest_exponent):
-        """
-        Creates log-log convergence plot and pairwise slopes of X.
-        """
+        """Plots log-log strong convergence plot and pairwise slopes of each variable."""
         transient_start, transient_end = 4, -4
         print(f"{hs} became {hs[transient_start:transient_end]} for plot.")
         fit_hs = hs[transient_start:transient_end]

@@ -7,7 +7,7 @@ from src.parameterisation import *
 from src.setup_functions import *
 
 def V_energy_loss_var_pul(E, kappa = KAPPA):
-    """Calculates the energy loss variance per unit track length (pul).
+    """Calculates the energy loss variance per unit track length (per unit length).
 
     Parameters
     ----------

@@ -6,7 +6,7 @@ import warnings
 
 def verify_params():
     """
-    Check that all parameters assigned in this file are valid and raise some potential warnings.
+    Check that all parameters assigned in parameterisation are valid and raise any potential warnings to the user.
     """
     if RHO <= 0:
         raise ValueError("medium density RHO must be positive.")

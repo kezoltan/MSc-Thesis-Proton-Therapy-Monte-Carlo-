@@ -10,8 +10,8 @@ from matplotlib.ticker import FormatStrFormatter, MultipleLocator
 from math import ceil
 from src.dose_computation.dosemap1_shape_function_geoEM import storage_position_convention
 
-# The functions in this file are purely for plotting and the user need not interact with them. 
-# Please review the MLMC driver code folder and dose_main for details on the inputs -- these will be omitted here. 
+# The functions in this file are purely for plotting and the user need not interact with them.
+# Please review the MLMC driver code folder and dose_main for details on the inputs -- these will be omitted here.
 
 def printf(file_ptr, fmt, *pargs, printout=True):
     """Helper function to print to both stdout and a file pointer simultaneously."""
@@ -24,7 +24,8 @@ def printf(file_ptr, fmt, *pargs, printout=True):
         file_ptr.flush()
 
 def plot_kurtosis_variance_heatmap(L, kur1, var1, del1, del2, folder_path, log_kurt=False, level=None):
-    """Plots spatial maps of the kurtosis and variance values per node, either using absolute or logarithm of the kurtosis."""
+    """Plots spatial maps of the kurtosis and variance values per node,
+    either using absolute or logarithm of the kurtosis."""
     print("Plotting kurtosis and beam axis statistics for MLMC estimator...")
 
     if level is None:
@@ -240,7 +241,8 @@ def plot_alpha_beta_map(alpha, beta, folder_path):
     plt.show()
 
 
-def plot_mlmc_test(named_nodes, plot_keyword, L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path, y_coord=None):
+def plot_mlmc_test(named_nodes, plot_keyword, L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol,
+                   folder_path, y_coord=None):
     """Produce the standard report style MLMC test plots for nodes specified by named_nodes (e.g. see Giles 2008)."""
     if SPATIAL_DIM != 2:
         raise NotImplementedError(f"alpha/beta regression plots not implemented in {SPATIAL_DIM}D.")
@@ -412,8 +414,8 @@ def plot_mlmc_test(named_nodes, plot_keyword, L, alpha, beta, del1, del2, var1, 
 
 # Beam axis plot:
 def plot_beam_axis_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path):
-    """Select beam axis nodes of interest such as maximum values of convergence parameters, maximum payoff, and positionally outlying nodes.
-    Plot results using plot_mlmc_test. 
+    """Select beam axis nodes of interest such as maximum values of convergence parameters, maximum payoff,
+    and positionally outlying nodes. Plot results using plot_mlmc_test.
     """
     ys = np.unique(Y_meshgrid.flatten())
     y_coord = ceil(len(ys) / 2) * side_len
@@ -495,10 +497,11 @@ def plot_beam_axis_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, tru
     )
 
 
-def plot_negative_alpha_beta_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path, max_nodes=8):
-    """Select nodes whose results require inspection: convergence parameters values are negative. 
-    This is atypical for MLMC but, given the complexity of this PBT application, may be valid.  
-    Plot results using plot_mlmc_test. 
+def plot_negative_alpha_beta_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1,
+                                   trunc_tol, folder_path, max_nodes=8):
+    """Select nodes whose results require inspection: convergence parameters values are negative.
+    This is atypical for MLMC but, given the complexity of this PBT application, may be valid.
+    Plot results using plot_mlmc_test.
     """
     if SPATIAL_DIM != 2:
         raise NotImplementedError(f"Negative alpha/beta regression plots not implemented in {SPATIAL_DIM}D.")
@@ -526,8 +529,9 @@ def plot_negative_alpha_beta_nodes(L, alpha, beta, del1, del2, var1, var2, kur1,
     )
 
 
-def plot_negative_estimator_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path, max_nodes=8):
-    """Select nodes whose results require inspection: negative MLMC estimator. 
+def plot_negative_estimator_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1,
+                                  trunc_tol, folder_path, max_nodes=8):
+    """Select nodes whose results require inspection: negative MLMC estimator.
     This is atypical for MLMC but, given the complexity of this PBT application, may be valid.
     Negative MLMC estimator nodes must be revisited for clinical application (dose nonnegativity required)
     Plot results using plot_mlmc_test."""

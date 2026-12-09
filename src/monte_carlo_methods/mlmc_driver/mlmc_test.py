@@ -1,10 +1,8 @@
-import sys
 import time
 import os
 import numpy as np
 from datetime import datetime
 from src.monte_carlo_methods.mlmc_driver.mlmc_main import mlmcv  # Vectorized controller
-import matplotlib.pyplot as plt
 from src.parameterisation import *
 from src.monte_carlo_methods.mlmc_driver.mlmc_plot import *
 
@@ -12,9 +10,9 @@ def mlmc_testv(mlmc_parallel_l, N, L, N0, Eps, Lmin, Lmax, *args):
     """
     Executes Multilevel Monte Carlo test routine with N simulations per level, up to L.
     Calculates and plots values of key statistics (e.g. kurtosis) over space to visualise outputs from many nodes.
-    Tests values of convergence parameters alpha, beta and gamma from the MLMC complexity theorem against expected values.  
-    Following testing, executes the full MLMC parameterised by N0, Eps, Lmin, Lmax etc. 
-    All outputs and time taken are saved to .npz and .txt files in the user's chosen parent folder. 
+    Tests values of convergence parameters alpha, beta and gamma from the complexity theorem against expected values.
+    Following testing, executes the full MLMC parameterised by N0, Eps, Lmin, Lmax etc.
+    All outputs and time taken are saved to .npz and .txt files in the user's chosen parent folder.
 
     Parameters
     ----------
@@ -238,7 +236,7 @@ def mlmc_testv(mlmc_parallel_l, N, L, N0, Eps, Lmin, Lmax, *args):
     plot_negative_alpha_beta_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path)
     plot_negative_estimator_nodes(L, alpha, beta, del1, del2, var1, var2, kur1, chk1, trunc_tol, folder_path)
 
-    # Save array containing data generated from MLMC test. 
+    # Save array containing data generated from MLMC test.
 
     npz_save_path = os.path.join(
         folder_path,

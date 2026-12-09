@@ -18,7 +18,13 @@ num_points = ceil(len_reciprocal * max(Y_meshgrid.flatten()) * 2.5)
 
 def dose_gy_convert(dose_expected):
     """
-    Convert expected dose output from Monte Carlo to Gy, measured for one gigaproton.
+    Convert the estimated dose output based on all completed simulations into standard unit, Gy.
+    Measured for one gigaproton.
+
+    Returns
+    -------
+    np.ndarray
+        The rescaled spatial dose estimate in Grays, Gy.
     """
     if not isinstance(dose_expected, np.ndarray):
         raise TypeError("dose_expected must be an array.")
@@ -33,9 +39,13 @@ def dose_gy_convert(dose_expected):
 
 def depth_dose_beam_axis(fine_dose_field, x_vals, y_vals, relative=True):
     """
-    Extract the dose along the central y-line of a 2D dose fine_dose_field.
+    Extract the dose along the central y-line of a 2D dose fine_dose_field, which must be in Gy.
 
-    fine_dose_field is already in Gy
+    Returns
+    -------
+    tuple
+        The x coordinates of the central/beam line nodes, the dose measured at these nodes,
+        and the y coordinate of the beam line.
     """
     y0 = 0.5 * (y_vals[0] + y_vals[-1])  # halfway point
     y_idx = np.argmin(np.abs(y_vals - y0))  # locate points closest
@@ -47,15 +57,21 @@ def depth_dose_beam_axis(fine_dose_field, x_vals, y_vals, relative=True):
             dose_line = dose_line / peak
     return x_vals, dose_line, y_coord
 
-
 # Vectorised Phi for SF method:
 
-
 def evaluate_phi(args):
+    """
+    Compute the estimated dose output at one single point for the basis function method by computing a linear
+    combination of the Q1 Lagrange basis functions at this point and the coefficients determined by the src files.
+
+    Returns
+    -------
+    float
+        The estimate value of the dose at the input position.
+    """
     X, coeffs, node_coords, side_len = args
     phis = Phi_vectorised(side_len, X, node_coords)
     return np.dot(coeffs, phis)
-
 
 def compute_U(Xg, Yg, coeffs, node_coords, side_len, max_workers=None):
     if max_workers is None:
@@ -76,7 +92,11 @@ def compute_U(Xg, Yg, coeffs, node_coords, side_len, max_workers=None):
 
 def dose_map_2D(path_3D, n_points=num_points, hybrid=False):
     """
-    Loads all the data for one path for one plot
+    Plotter for one 2D estimated dose map across all spatial points and one depth-dose curve along the beam axis.
+    All data used in this plot is loaded from path_3D, and all plots are saved in .png format.
+    Any sde_model, dose_method and sampling_type will be accepted.
+
+    Note: consider updating this to vectorised format.
     """
     # Load the data
     full_file_path = path_3D

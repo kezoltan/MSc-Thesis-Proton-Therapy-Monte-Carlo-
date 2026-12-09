@@ -5,10 +5,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from concurrent.futures import ProcessPoolExecutor
 import os
-from src.parameterisation import Omega0, E0, p, base, master_seed_seq, file_path, SPATIAL_DIM, T
+from src.parameterisation import Omega0, E0, base, master_seed_seq, file_path, SPATIAL_DIM, T
 from src.parameterisation import NUM_CPUS as num_CPUs
 from src.parameterisation import X0_mean as X0
-from src.parameterisation import ALPHA as alpha
 from src.parameterisation import EPS_0 as eps_0
 from src.setup_functions.mlmc_setup import coarsen_step
 from src.sde_model_simulation import energy_one_step_geoEM
@@ -27,15 +26,17 @@ fine_num_E_steps = base**largest_exponent
 hs_rev = np.asarray(hs[::-1])  # flip order so it corresponds to the above order
 hs_plot = np.abs(hs_rev[1::])  # Cut off the finest step since the error (which is 0) was removed above
 
-def energy_one_sim_strong_conv_EM(fine_num_E_steps, hs, rng, E0=E0, Omega0=Omega0, X0=X0, largest_exponent=largest_exponent, s0=0):
+def energy_one_sim_strong_conv_EM(fine_num_E_steps, hs, rng, E0=E0, Omega0=Omega0, X0=X0,
+                                  largest_exponent=largest_exponent, s0=0):
     """
-    Estimate the final time state errors by comparing coarser proton simulation paths to a very fine path, generated using the same underlying Brownian path.
+    Estimate the final time state errors by comparing coarser proton simulation paths to a very fine path,
+    generated using the same underlying Brownian path.
     This is applied to estimate the strong convergence of the geometric Euler scheme for the energy model.
 
     Returns
     -------
     tuple
-        The estimated track length, positional and direction errors from the finest path at the final "time" T. 
+        The estimated track length, positional and direction errors from the finest path at the final "time" T.
     """
     fine_dE = hs[-1]  # smallest value
     final_lengths = []
@@ -105,13 +106,14 @@ def worker(path_seed_chunk, fine_num_E_steps, hs):
 # Chat is helping with the next part, which is the actual parallelisation:
 
 def energy_parallel_strong_conv(fine_num_E_steps, hs):
-    """ 
+    """
     Parallel execution function for the strong convergence estimates.
 
     Returns
     -------
     tuple
-        Absolute error results (track length, angular, positional errors) over all geometric step sizes and averaged over all simulations.
+        Absolute error results (track length, angular, positional errors) over all geometric step sizes
+        and averaged over all simulations.
     """
     total_sims = sims_per_CPU * num_CPUs
 

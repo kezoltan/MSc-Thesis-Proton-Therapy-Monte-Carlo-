@@ -15,7 +15,7 @@ from src.parameterisation import sde_model, dose_method, dose_shape, energy_sdev
 # ---------------------------------MLMC LEVEL WORKER FUNCTIONS-----------------------------------------
 
 
-def mlmc_coarse_fine_worker(level: int, path_seed_chunk_l: list):
+def mlmc_coarse_fine_worker(level: int, path_seed_chunk_l: list, M_diag):
     """
     Worker function that runs independent MLMC simulations using each seed in
     `path_seed_chunk` to determine the Brownian path underlying one proton at level l.
@@ -28,6 +28,8 @@ def mlmc_coarse_fine_worker(level: int, path_seed_chunk_l: list):
         Positive integer MLMC level.
     path_seed_chunk_l : list
         Seeds for the proton simulations at level l.
+    M_diag : np.ndarray, shape (d,)
+        The diagonal elements of the linear lumped mass matrix for all nodes.
 
     Returns
     -------
@@ -141,7 +143,7 @@ def mlmc_coarse_fine_worker(level: int, path_seed_chunk_l: list):
     return wc_stats, nf
 
 
-def mlmc_parallel(level: int, Ml: int):
+def mlmc_parallel(level: int, Ml: int, M_diag):
     """
     Compute the sample mean of all nodal outputs from all CPUs. Nodal outputs are
     computed by the mlmc_coarse_fine_worker function for all relevant statistical
@@ -153,6 +155,8 @@ def mlmc_parallel(level: int, Ml: int):
         Positive integer MLMC level.
     Ml : int
         Total number of simulations performed at level l.
+    M_diag : np.ndarray, shape (d,)
+        The diagonal elements of the linear lumped mass matrix for all nodes.
 
     Returns
     -------
@@ -173,7 +177,7 @@ def mlmc_parallel(level: int, Ml: int):
     path_seed_chunks = np.array_split(path_seeds, use_cpus)
 
     with ProcessPoolExecutor(max_workers=use_cpus) as ex:
-        for wc in ex.map(mlmc_coarse_fine_worker, [level] * use_cpus, path_seed_chunks):
+        for wc in ex.map(mlmc_coarse_fine_worker, [level] * use_cpus, path_seed_chunks, [M_diag] * use_cpus):
             if total_out is None:
                 total_out, nf = np.array(wc[0], copy=True), wc[1]
             else:

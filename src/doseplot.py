@@ -92,11 +92,12 @@ def compute_U(Xg, Yg, coeffs, node_coords, side_len, max_workers=None):
 
 def dose_map_2D(path_3D, n_points=num_points, hybrid=False):
     """
-    Plotter for one 2D estimated dose map across all spatial points and one depth-dose curve along the beam axis.
-    All data used in this plot is loaded from path_3D, and all plots are saved in .png format.
-    Any sde_model, dose_method and sampling_type will be accepted.
+    Given one path to a data file, retrieve all data and store in a dictionary.
 
-    Note: consider updating this to vectorised format.
+    Returns
+    -------
+    dict
+        Containing all required data for plotting.
     """
     # Load the data
     full_file_path = path_3D
@@ -212,7 +213,11 @@ def dose_map_2D(path_3D, n_points=num_points, hybrid=False):
 
 def dose_plot_2D(path_3D_list, hybrid=False):
     """
-    2D dose plot with dose map + Bragg curve along beam axis
+    Plotter for one 2D estimated dose map across all spatial points and one depth-dose curve along the beam axis.
+    All data used in this plot is loaded from paths supplied, and all plots are saved in .png format.
+    Any sde_model, dose_method and sampling_type will be accepted.
+
+    Note: consider updating this to vectorised format.
     """
     full_dose_data = []
     for path_3D in path_3D_list:

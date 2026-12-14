@@ -4,7 +4,7 @@ requires = ["setuptools", "wheel"] # setuptools and wheel are necessary for the 
 [project]
 name = "pbt-mlmc"
 version = "0.1"
-description = "A package to analyse timeseries"
+description = "A package to predict spatial dose of a proton radiotherapy beam via MLMC."
 authors = [
     {name = "Katie Zoltan", email = "katherine.zoltan@bnc.ox.ac.uk"}
 ]
